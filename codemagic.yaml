@@ -1,0 +1,21 @@
+workflows:
+  ipa:
+    name: VYRO native IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: Create Xcode project
+        script: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Build
+        script: xcodebuild -project VyroStudio.xcodeproj -scheme VyroStudio -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Package IPA
+        script: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/VyroStudio.app Payload/
+          zip -qr VYRO-Studio-unsigned.ipa Payload
+    artifacts:
+      - VYRO-Studio-unsigned.ipa
